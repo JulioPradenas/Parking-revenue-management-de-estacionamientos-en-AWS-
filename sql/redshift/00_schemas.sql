@@ -1,0 +1,3 @@
+CREATE SCHEMA IF NOT EXISTS bronze_parking;
+CREATE SCHEMA IF NOT EXISTS silver_parking;
+CREATE SCHEMA IF NOT EXISTS gold_parking;

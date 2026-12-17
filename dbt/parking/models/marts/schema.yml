@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: f_occupancy_hourly
+    description: Gold hourly occupancy fact per blockface and zone.
+    columns:
+      - name: blockface_id
+        tests: [not_null]
+      - name: hour_ts
+        tests: [not_null]
+      - name: occupancy_rate
+        tests: [not_null]
+
+  - name: f_sf_sessions
+    description: Gold SFMTA meter sessions with duration and revenue.
+    columns:
+      - name: meter_id
+        tests: [not_null]
+      - name: zone_id
+        tests: [not_null]
+      - name: duration_min
+        tests: [not_null]
+      - name: revenue_usd
+        tests: [not_null]
+
+  - name: dim_calendar
+    description: Calendar dimension 2024-2031.
+    columns:
+      - name: date_day
+        tests: [not_null, unique]
+
+  - name: dim_zone
+    description: Unified zone dimension for Seattle areas and SF neighborhoods.
+    columns:
+      - name: zone_id
+        tests: [not_null]
