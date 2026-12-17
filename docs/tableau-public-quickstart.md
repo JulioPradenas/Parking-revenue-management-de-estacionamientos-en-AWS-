@@ -59,7 +59,7 @@ Mismas columnas que `price_scenarios`; en Tableau: `Zone Id`, `Hour Ts`, `Price 
 
 Si `Hour Ts` tiene icono de calendario (fecha/hora), úsalo directamente. Si aparece como `Abc` (texto), en cualquier hoja:
 
-1. Menú **Analysis → Create Calculated Field**.
+1. En la **barra de menús superior** (la fila que dice `File  Data  Worksheet  Dashboard  Analysis  Map  Format  Help`), haz clic en **Analysis → Create Calculated Field**. No uses la pestaña izquierda **Analytics**; esa es otra cosa.
 2. Nombre: `Fecha Hora`.
 3. Fórmula (quita el sufijo de zona horaria `+00:00`):
 ```sql
