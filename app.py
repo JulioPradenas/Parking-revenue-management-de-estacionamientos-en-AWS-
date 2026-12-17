@@ -1,0 +1,118 @@
+"""Streamlit demo for the optional Gemini text-to-SQL AI layer."""
+
+from __future__ import annotations
+
+import pandas as pd
+import streamlit as st
+
+from parking_mvp.ai_service import GOLD_SCHEMA, SUGGESTED_QUESTIONS, answer_question
+from parking_mvp.config import load_dotenv_into_environ, load_settings
+from parking_mvp.export_tableau import DEFAULT_EXPORT_DIR
+
+load_dotenv_into_environ()
+settings = load_settings()
+
+st.set_page_config(
+    page_title="Parking MVP - Capa IA Gemini",
+    page_icon=":bar_chart:",
+    layout="wide",
+)
+
+st.title("Parking Revenue Management - Capa IA con Gemini")
+st.caption(
+    "Gemini traduce preguntas de negocio a SQL de solo lectura sobre gold_parking. "
+    "Los guardarraíles rechazan DML/DDL, múltiples sentencias y comentarios; "
+    "si falta LIMIT agrega LIMIT 1000. Las decisiones de tarifa salen de reglas, "
+    "forecast y escenarios determinísticos, no del LLM."
+)
+
+with st.sidebar:
+    st.subheader("Configuración")
+    st.write(f"**Proyecto BigQuery:** `{settings.bigquery_project or 'no configurado'}`")
+    st.write(f"**Ubicación:** `{settings.bigquery_location}`")
+    st.write(f"**Export Tableau:** `{DEFAULT_EXPORT_DIR}`")
+    st.markdown("**Guardarraíles activos**")
+    st.markdown(
+        "- Solo `SELECT` / `WITH ... SELECT`\n"
+        "- Sin DML/DDL\n"
+        "- Sin múltiples sentencias\n"
+        "- Sin comentarios SQL\n"
+        "- `LIMIT 1000` automático\n"
+        "- Máx. 50 MB facturados por consulta"
+    )
+    st.divider()
+    st.markdown(
+        "Dashboard Tableau Public: "
+        "[Parking Revenue Management - Seattle & SF]"
+        "(https://public.tableau.com/views/ParkingRevenueManagement-SeattleSF/Dashboard1)"
+    )
+
+if not settings.bigquery_project:
+    st.error("Configura BIGQUERY_PROJECT en .env antes de usar la capa IA.")
+    st.stop()
+
+if "question" not in st.session_state:
+    st.session_state.question = SUGGESTED_QUESTIONS[0]
+if "result" not in st.session_state:
+    st.session_state.result = None
+if "error" not in st.session_state:
+    st.session_state.error = None
+
+st.subheader("Pregunta en lenguaje natural")
+example = st.selectbox("Preguntas de ejemplo", SUGGESTED_QUESTIONS)
+question = st.text_input("O escribe tu pregunta", value=example)
+
+col1, col2 = st.columns([1, 5])
+with col1:
+    ask_clicked = st.button("Preguntar", type="primary", use_container_width=True)
+with col2:
+    clear_clicked = st.button("Limpiar", use_container_width=False)
+
+if clear_clicked:
+    st.session_state.result = None
+    st.session_state.error = None
+
+if ask_clicked and question.strip():
+    with st.spinner("Generando SQL con Gemini y ejecutando en BigQuery Sandbox..."):
+        try:
+            st.session_state.result = answer_question(
+                question, project=settings.bigquery_project
+            )
+            st.session_state.error = None
+        except Exception as exc:
+            st.session_state.result = None
+            st.session_state.error = f"{type(exc).__name__}: {exc}"
+
+if st.session_state.error:
+    st.error(st.session_state.error)
+    st.info(
+        "Si es error 429/503 de Gemini, es límite de cuota diaria o alta demanda del modelo; "
+        "reintenta más tarde o usa otra API key."
+    )
+
+if st.session_state.result:
+    result = st.session_state.result
+    st.markdown("### SQL generado")
+    st.code(result["sql"], language="sql")
+    st.success(
+        f"Guardarraíl OK · {result['row_count']} filas devueltas · "
+        f"BigQuery procesó {result['bytes_processed']} bytes"
+    )
+    if result["rows"]:
+        st.dataframe(pd.DataFrame(result["rows"]), use_container_width=True)
+    else:
+        st.warning(
+            "La consulta se ejecutó pero devolvió 0 filas. Puede ser un filtro de valor "
+            "categórico (por ejemplo city) o una tabla vacía."
+        )
+
+with st.expander("Esquema gold_parking disponible para Gemini"):
+    st.code(GOLD_SCHEMA, language="text")
+
+with st.expander("Pruebas de guardarraíl (ejemplos)"):
+    st.markdown(
+        "- `DROP TABLE gold_parking.dim_zone` → rechazado\n"
+        "- `SELECT 1; SELECT 2` → rechazado\n"
+        "- `SELECT 1 -- comentario` → rechazado\n"
+        "- `SELECT zone_id FROM gold_parking.dim_zone` → permitido y con `LIMIT 1000`"
+    )

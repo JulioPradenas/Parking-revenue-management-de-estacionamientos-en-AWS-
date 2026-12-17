@@ -57,6 +57,11 @@ def _read_dotenv(path: Path) -> dict[str, str]:
     return values
 
 
+def load_dotenv_into_environ(path: Path = Path(".env")) -> None:
+    for key, value in _read_dotenv(path).items():
+        os.environ.setdefault(key, value)
+
+
 def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
     if environ is None:
         env: Mapping[str, str] = {**_read_dotenv(Path(".env")), **os.environ}

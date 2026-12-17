@@ -61,6 +61,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="upload local raw Parquet to S3 and COPY into Redshift bronze tables",
     )
     redshift_parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    ask_parser = subparsers.add_parser(
+        "ask", help="ask Gemini a question over gold_parking with read-only SQL guardrails"
+    )
+    ask_parser.add_argument("question", nargs="+")
+    ask_parser.add_argument("--project", default=None, help="BigQuery project id")
     args = parser.parse_args(argv)
 
     settings = load_settings()
@@ -117,6 +122,17 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         summary = load_local_tables_to_redshift(settings, data_dir=args.data_dir)
         print(json.dumps(summary, indent=2))
+    elif args.command == "ask":
+        from parking_mvp.ai_service import answer_question
+        from parking_mvp.config import load_dotenv_into_environ
+
+        load_dotenv_into_environ()
+        project = args.project or settings.bigquery_project
+        result = answer_question(" ".join(args.question), project=project or "")
+        print("SQL:")
+        print(result["sql"])
+        print(f"\nFilas: {result['row_count']}")
+        print(json.dumps(result["rows"][:50], indent=2, default=str))
     return 0
 
 
