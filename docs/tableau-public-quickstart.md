@@ -183,7 +183,8 @@ DATEPARSE("yyyy-MM-dd HH:mm:ss", LEFT([Hour Ts], 19))
 | No veo `Occupancy Rate` | Estás en la fuente `f_sf_sessions`. Cambia el selector de fuente del panel izquierdo a `f_occupancy_hourly`. |
 | No veo `AVG(Occupancy Rate)` | No existe como campo. Arrastra `Occupancy Rate` a Color/Rows; Tableau crea `AVG(...)` automáticamente. |
 | La pill quedó como `SUM(Occupancy Rate)` | Clic en la pill → Measure → Average. |
-| `Hora` aparece como `SUM(Hora)` | Clic en la pill → Dimension, luego clic de nuevo → Discrete. |
+| `Hora` aparece como `SUM(Hora)` | Clic en la pill verde `SUM(Hora)` → **Dimension**; clic de nuevo en la pill → **Discrete**. Debe quedar azul y mostrar valores de hora (8, 9, ..., 21), no un eje continuo. |
+| En **Rows** aparecen dos pills `Zone Id` | Quita una: clic en la segunda pill `Zone Id` → **Remove** (o arrástrala fuera). Debe quedar una sola `Zone Id` azul y discreta. |
 | `Hour Ts` es `Abc` y no se puede usar como fecha | Crea `Fecha Hora` con `DATEPARSE("yyyy-MM-dd HH:mm:ss", LEFT([Hour Ts], 19))`. Si `Hour Ts` ya tiene icono de calendario, no uses DATEPARSE; úsalo directo. |
 | Al hacer clic en Connections no cambia la tabla de campos | No uses esa pestaña para cambiar de fuente; hazlo desde el selector de fuente en la hoja (paso 2). |
 | No aparece ninguna fuente en la hoja | Menú Data → New Data Source → Text file y sube/elige el CSV. |
