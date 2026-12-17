@@ -111,6 +111,7 @@ Ejecutada sobre el proyecto `csa-obra-jp` sin billing, con datasets aislados `br
 ## Documentación
 
 - [Guía BigQuery Sandbox](docs/bigquery-sandbox-guide.md)
+- [Guía Tableau Public](docs/tableau-guide.md)
 - [Guía rápida dashboard Tableau Public](docs/tableau-public-quickstart.md)
 - [Guía de despliegue AWS (espejo opt-in)](docs/aws-deployment-guide.md)
 - [Guía de estudio GCP → AWS](docs/study-guide-gcp-to-aws.md)
