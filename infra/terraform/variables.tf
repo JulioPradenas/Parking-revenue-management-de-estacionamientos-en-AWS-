@@ -49,7 +49,7 @@ variable "base_capacity" {
 variable "monthly_budget_usd" {
   description = "Monthly AWS Budgets limit in USD"
   type        = number
-  default     = 20
+  default     = 5
 }
 
 variable "alert_emails" {

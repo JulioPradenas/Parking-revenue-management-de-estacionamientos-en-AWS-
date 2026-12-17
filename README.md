@@ -49,7 +49,8 @@ flowchart LR
 - `src/parking_mvp/forecast.py`: features sin fuga, backtesting temporal y métricas (MAE, pinball, cobertura).
 - `src/parking_mvp/pricing.py`: reglas de cobro y escenarios de tarifa.
 - `src/parking_mvp/text_to_sql.py`, `export_tableau.py`: guardarraíles Gemini y export CSV.
-- `infra/terraform/`, `src/parking_mvp/warehouse.py`, `scripts/teardown.sh`: ruta AWS/Redshift opcional legada, no usada en la ruta gratuita.
+- `infra/terraform/`, `src/parking_mvp/warehouse.py`, `aws_load.py`, `scripts/teardown.sh`: espejo AWS/Redshift opt-in (S3 + Redshift Serverless + Budgets).
+- `dbt/parking_redshift/`: modelos dbt-redshift equivalentes a los de BigQuery.
 
 ## Instalación
 
@@ -110,8 +111,9 @@ Ejecutada sobre el proyecto `csa-obra-jp` sin billing, con datasets aislados `br
 ## Documentación
 
 - [Guía BigQuery Sandbox](docs/bigquery-sandbox-guide.md)
-- [Guía Tableau Public](docs/tableau-guide.md)
 - [Guía rápida dashboard Tableau Public](docs/tableau-public-quickstart.md)
+- [Guía de despliegue AWS (espejo opt-in)](docs/aws-deployment-guide.md)
+- [Guía de estudio GCP → AWS](docs/study-guide-gcp-to-aws.md)
 - [Evaluación Gemini](docs/gemini-eval.md)
 - [Costos y gratuidad](docs/cost-and-credits.md)
 - [Diseño aprobado original](docs/superpowers/specs/2026-12-17-parking-mvp-design.md)

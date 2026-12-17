@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_occupancy_hourly
+    description: Hourly occupancy aggregates per blockface.
+    columns:
+      - name: blockface_id
+        tests: [not_null]
+      - name: hour_ts
+        tests: [not_null]
+      - name: occupancy_rate
+        tests: [not_null]
+      - name: samples
+        tests: [not_null]

@@ -56,6 +56,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     analytics_parser.add_argument("--seed", type=int, default=42)
     analytics_parser.add_argument("--elasticity", type=float, default=0.5)
     analytics_parser.add_argument("--base-price", type=float, default=3.0)
+    redshift_parser = subparsers.add_parser(
+        "load-redshift",
+        help="upload local raw Parquet to S3 and COPY into Redshift bronze tables",
+    )
+    redshift_parser.add_argument("--data-dir", type=Path, default=Path("data"))
     args = parser.parse_args(argv)
 
     settings = load_settings()
@@ -107,6 +112,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             base_price=args.base_price,
         )
         print(json.dumps(summary, indent=2, default=str))
+    elif args.command == "load-redshift":
+        from parking_mvp.aws_load import load_local_tables_to_redshift
+
+        summary = load_local_tables_to_redshift(settings, data_dir=args.data_dir)
+        print(json.dumps(summary, indent=2))
     return 0
 
 

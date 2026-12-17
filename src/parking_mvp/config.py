@@ -16,6 +16,7 @@ class Settings:
     s3_prefix: str
     redshift_workgroup: str | None
     redshift_database: str
+    redshift_iam_role: str | None
     seattle_days: int
     seattle_blockfaces: int
     sf_months: int
@@ -68,6 +69,7 @@ def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
         s3_prefix=env.get("S3_PREFIX", "parking-mvp").strip() or "parking-mvp",
         redshift_workgroup=_optional(env, "REDSHIFT_WORKGROUP"),
         redshift_database=env.get("REDSHIFT_DATABASE", "parking").strip() or "parking",
+        redshift_iam_role=_optional(env, "REDSHIFT_IAM_ROLE"),
         seattle_days=_int_in_range(env, "SEATTLE_DAYS", 90, 30, 120),
         seattle_blockfaces=_int_in_range(env, "SEATTLE_BLOCKFACES", 40, 10, 80),
         sf_months=_int_in_range(env, "SF_MONTHS", 6, 2, 12),

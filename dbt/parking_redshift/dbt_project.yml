@@ -1,0 +1,22 @@
+name: parking_redshift
+version: "1.0.0"
+config-version: 2
+
+profile: parking_redshift
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  parking_redshift:
+    staging:
+      +materialized: view
+      +schema: silver_parking
+    intermediate:
+      +materialized: table
+      +schema: silver_parking
+    marts:
+      +materialized: table
+      +schema: gold_parking

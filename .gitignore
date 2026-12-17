@@ -20,3 +20,6 @@ infra/terraform/.terraform.lock.hcl
 dbt/parking/profiles.yml
 dbt/parking/target/
 dbt/parking/logs/
+dbt/parking_redshift/profiles.yml
+dbt/parking_redshift/target/
+dbt/parking_redshift/logs/
