@@ -1,82 +1,192 @@
-# Guía rápida: dashboard en Tableau Public Web Authoring
+# Guía paso a paso: dashboard en Tableau Public Web Authoring
 
-Todos los datos ya están generados en `/Users/julio/Documents/parking/exports/tableau/`. El dashboard es el último paso; no requiere volver a BigQuery.
+Esta guía usa los nombres exactos que muestra Tableau y explica qué hacer cuando un campo no aparece. Léela con el archivo `exports/tableau/` ya subido a Tableau Public Web Authoring.
 
-## Archivos a subir
+## 0. Reglas importantes antes de empezar
 
-| Archivo | Filas aprox. | Uso en el dashboard |
-|---|---|---|
-| `f_occupancy_hourly.csv` | 3.002 | Ocupación horaria por zona/blockface (Seattle) |
-| `f_sf_sessions.csv` | 11.389 | Ingresos, duración y sesiones por barrio (SF) |
-| `occupancy_forecast.csv` | 661 | Pronóstico p10/p50/p90 zona-hora |
-| `price_scenarios.csv` | 6.004 | Escenarios de tarifa (multiplicador × ocupación esperada) |
-| `price_recommendations.csv` | 1.501 | Mejor multiplicador por zona-hora |
-| `dim_zone.csv` | 10 | Catálogo de zonas (ciudad) |
-| `dim_calendar.csv` | 2.922 | Calendario 2024–2031 |
+- Cada hoja usa **una sola fuente de datos** (un CSV). No necesitas unir tablas en el lienzo central "Relate tables": ignóralo.
+- Tableau muestra los campos con nombres capitalizados y espacios: `zone_id` se ve como `Zone Id`, `occupancy_rate` como `Occupancy Rate`, etc.
+- **`AVG(Occupancy Rate)` no es un campo del panel de datos.** En el panel de datos solo existe `Occupancy Rate` (icono `#`). Al arrastrarlo a **Color** o **Rows**, Tableau crea automáticamente la pill `AVG(Occupancy Rate)`.
+- Si la pill dice `SUM(Occupancy Rate)`, haz clic en la pill → **Measure** → **Average**.
+- El icono de un campo indica su tipo: `Abc` = texto, `#` = número, calendario = fecha/hora.
 
-No es necesario unir archivos en el lienzo central ("Relate tables"); cada hoja puede usar una fuente distinta.
+## 1. Fuentes de datos y campos esperados
 
-## Preparación de las fuentes
+En la pestaña **Data Source** no hace falta cambiar nada si ya subiste los CSV. Los campos que debes ver en cada fuente son:
 
-1. En Web Authoring sube cada CSV con **Upload from Computer** / **Text file**.
-2. En **Sheet 1**, elige la fuente de datos en el panel izquierdo (selector de fuente). Si una fuente no cambia en la pestaña Data Source, selecciónala directamente desde la hoja.
-3. Verifica tipos:
-   - `Hour Ts` debe ser Date & Time. Si queda como texto, crea un campo calculado `Fecha Hora`:
-     ```sql
-     DATEPARSE("yyyy-MM-dd HH:mm:ss", LEFT([Hour Ts], 19))
-     ```
-   - `Occupancy Rate`, `Revenue Usd`, `Duration Min`, `p10`, `p50`, `p90`, `expected_revenue` deben ser numéricos (`#`).
-4. Si aparece **Create Extract** o **Update Now**, ejecútalo y espera a que cargue la vista previa.
+### `f_occupancy_hourly` (Seattle)
+Columnas del CSV: `blockface_id, zone_id, hour_ts, occupancy_rate, paid_spaces, samples`.
+En Tableau se ven como:
+- `Blockface Id` (Abc)
+- `Zone Id` (Abc)
+- `Hour Ts` (puede ser calendario o Abc)
+- `Occupancy Rate` (`#`)
+- `Paid Spaces` (`#`)
+- `Samples` (`#`)
 
-## Campos calculados útiles
+### `f_sf_sessions` (San Francisco)
+Columnas del CSV: `meter_id, zone_id, hour_ts, duration_min, revenue_usd`.
+En Tableau:
+- `Meter Id` (Abc)
+- `Zone Id` (Abc)
+- `Hour Ts` (Abc o calendario)
+- `Duration Min` (`#`)
+- `Revenue Usd` (`#`)
 
-- `Hora` = `DATEPART('hour', [Fecha Hora])` (o `[Hour Ts]` si ya es fecha)
-- `Cobertura` en forecast: para mostrar bandas, usar `p10` y `p90` como medidas; `p50` como línea central.
+### `occupancy_forecast`
+Columnas del CSV: `zone_id, hour_ts, p10, p50, p90`.
+En Tableau: `Zone Id`, `Hour Ts`, `P10`, `P50`, `P90`.
 
-## Hojas sugeridas
+### `price_scenarios`
+Columnas del CSV: `zone_id, hour_ts, price_multiplier, expected_occupancy, expected_revenue`.
+En Tableau: `Zone Id`, `Hour Ts`, `Price Multiplier`, `Expected Occupancy`, `Expected Revenue`.
 
-### Hoja 1 — Heatmap de ocupación (Seattle)
-Fuente: `f_occupancy_hourly`
-- `Hora` a **Columns** (dimensión discreta)
-- `Zone Id` a **Rows**
-- `AVG(Occupancy Rate)` a **Color**
-- Marca: **Square**; paleta secuencial.
+### `price_recommendations`
+Mismas columnas que `price_scenarios`; en Tableau: `Zone Id`, `Hour Ts`, `Price Multiplier`, `Expected Occupancy`, `Expected Revenue`.
 
-### Hoja 2 — Tendencia y pronóstico
-Fuentes: `f_occupancy_hourly` y `occupancy_forecast` (pueden ser hojas separadas y luego superponerse en dashboard, o hacer dos hojas).
-- Histórico: `Hour Ts` a Columns, `AVG(Occupancy Rate)` a Rows, `Zone Id` a Color, marca Line.
-- Pronóstico: `Hour Ts` a Columns, `AVG(p50)` a Rows, `AVG(p10)` y `AVG(p90)` en detalle o referencia para banda; `Zone Id` a Color.
+## 2. Cómo elegir la fuente de datos en una hoja
 
-### Hoja 3 — Ingresos SF por barrio
-Fuente: `f_sf_sessions`
-- `Zone Id` a **Columns**
-- `SUM(Revenue Usd)` a **Rows**
-- Barras, orden descendente.
+1. Haz clic en **Sheet 1** abajo a la izquierda.
+2. Mira el panel izquierdo, sección **Data**. Arriba del listado de campos hay un selector con el nombre de la fuente actual (por ejemplo `f_sf_sessions`).
+3. Haz clic en ese selector y elige la fuente que necesitas para esa hoja.
+4. Si en el selector no aparece la fuente:
+   - Menú **Data → New Data Source → Text file**.
+   - Elige el CSV correspondiente en `/Users/julio/Documents/parking/exports/tableau/`.
+   - Vuelve a la hoja y selecciónala en el mismo desplegable.
+5. No uses el clic en **Connections** de la pestaña Data Source para cambiar de fuente: a veces no cambia el panel inferior. El cambio confiable se hace desde el selector de la hoja.
 
-### Hoja 4 — Duración de sesiones SF
-Fuente: `f_sf_sessions`
-- `Duration Min` a Columns (bin o continua)
-- `COUNT(Duration Min)` a Rows
-- Barras (histograma).
+## 3. Preparar la fecha/hora (solo si `Hour Ts` aparece como `Abc`)
 
-### Hoja 5 — Escenarios de tarifa
-Fuente: `price_scenarios`
-- `Price Multiplier` a Columns (discreto)
-- `AVG(Expected Revenue)` o `SUM(Expected Revenue)` a Rows
-- `Zone Id` a Color o filtro.
-- Nota visible: "Escenario ilustrativo; elasticidad supuesta 0.5; no es recomendación legal ni claim causal".
+Si `Hour Ts` tiene icono de calendario (fecha/hora), úsalo directamente. Si aparece como `Abc` (texto), en cualquier hoja:
 
-### Hoja 6 — Mejor multiplicador por zona-hora
-Fuente: `price_recommendations`
-- `Zone Id` a Rows
-- `Price Multiplier` a Color o etiqueta (promedio/moda)
-- Opcional: tabla de `Zone Id`, `Hora`, `Price Multiplier`, `Expected Revenue`.
+1. Menú **Analysis → Create Calculated Field**.
+2. Nombre: `Fecha Hora`.
+3. Fórmula (quita el sufijo de zona horaria `+00:00`):
+```sql
+DATEPARSE("yyyy-MM-dd HH:mm:ss", LEFT([Hour Ts], 19))
+```
+4. Acepta. Debe aparecer `Fecha Hora` con icono de calendario.
+5. Crea otro campo calculado llamado `Hora`:
+```sql
+DATEPART('hour', [Fecha Hora])
+```
+   Si `Hour Ts` ya era fecha/hora, usa:
+```sql
+DATEPART('hour', [Hour Ts])
+```
 
-## Ensamblar el dashboard
-1. Click en **New Dashboard**.
-2. Arrastra las hojas al lienzo:
-   - Fila superior: heatmap de ocupación + tendencia/pronóstico.
-   - Fila inferior: ingresos SF por barrio + duración de sesiones + escenarios de tarifa.
-3. Agrega filtro de `Zone Id` con **Apply to All Worksheets**.
-4. Revisa títulos y agrega una nota de contexto: datos públicos Seattle/SF, montos en USD, escenarios tarifarios ilustrativos bajo Ley 20.967.
-5. **Publish As...** y guarda el enlace para el README/portafolio.
+## 4. Hoja 1 — Heatmap de ocupación (Seattle)
+
+1. Haz clic en **Sheet 1**.
+2. En el panel izquierdo, cambia la fuente a **`f_occupancy_hourly`**.
+3. Verifica que en el panel aparezcan los 6 campos listados arriba. Debes ver `Occupancy Rate` con icono `#`. Si no está, vuelve al paso 2 (estás en otra fuente).
+4. Arrastra `Hora` a **Columns**. Si aparece como `SUM(Hora)`:
+   - Haz clic en la pill `SUM(Hora)` → **Dimension**.
+   - Haz clic de nuevo en la pill → **Discrete**.
+   - Debe quedar `Hora` como encabezado de columnas con valores 8, 9, 10... 21.
+5. Arrastra `Zone Id` a **Rows**. Debe quedar como dimensión discreta (encabezados de fila).
+6. Arrastra **`Occupancy Rate`** (el campo `#`, no busques "AVG") a **Color**.
+   - Tableau crea automáticamente `AVG(Occupancy Rate)`.
+   - Si dice `SUM(Occupancy Rate)`, haz clic en la pill → **Measure → Average**.
+7. En la tarjeta **Marks** (debajo o a la izquierda del panel), cambia el tipo de marca desplegable a **Square**.
+8. En la leyenda de color, abre el menú de color → **Edit Colors** → elige una paleta secuencial (por ejemplo `Blues`).
+9. Renombra la hoja haciendo doble clic en la pestaña `Sheet 1`: `Ocupación por zona y hora`.
+
+## 5. Hoja 2 — Tendencia horaria
+
+1. Haz clic en el icono **New Worksheet** (al lado de las pestañas de hojas abajo) o menú **Worksheet → New Worksheet**.
+2. Verifica que la fuente siga siendo `f_occupancy_hourly`.
+3. Arrastra `Fecha Hora` (o `Hour Ts` si ya es fecha/hora) a **Columns**.
+   - Haz clic en la pill → **Continuous** si aparece como discreta.
+4. Arrastra `Occupancy Rate` a **Rows**; se crea `AVG(Occupancy Rate)` (si sale SUM, cámbialo a Average).
+5. Arrastra `Zone Id` a **Color**.
+6. En **Marks**, elige tipo **Line**.
+7. Renombra la hoja: `Ocupación horaria por zona`.
+
+## 6. Hoja 3 — Ingresos SF por barrio
+
+1. Crea una **New Worksheet**.
+2. En el selector de fuente del panel izquierdo elige **`f_sf_sessions`**.
+3. Deberías ver `Zone Id`, `Revenue Usd`, `Duration Min`, etc.
+4. Arrastra `Zone Id` a **Columns** (dimensión discreta).
+5. Arrastra `Revenue Usd` a **Rows**; se crea `SUM(Revenue Usd)` automáticamente.
+6. Marca **Bar** (si no es barra automáticamente).
+7. Ordena de mayor a menor: clic derecho en `Zone Id` → **Sort** → **Sort by Field** → `Sum(Revenue Usd)` → Descending; o usa el icono de ordenar descendente en la barra superior.
+8. Renombra: `Ingresos SF por barrio`.
+
+## 7. Hoja 4 — Duración promedio por barrio (SF)
+
+1. Crea una **New Worksheet**.
+2. Fuente: **`f_sf_sessions`**.
+3. Arrastra `Zone Id` a **Columns**.
+4. Arrastra `Duration Min` a **Rows**; queda `AVG(Duration Min)` (si sale SUM, cámbialo a Average).
+5. Tipo de marca: **Bar**.
+6. Renombra: `Duración promedio por barrio`.
+
+## 8. Hoja 5 — Pronóstico de ocupación
+
+1. Crea una **New Worksheet**.
+2. Fuente: **`occupancy_forecast`**.
+3. Verifica campos: `Zone Id`, `Hour Ts`, `P10`, `P50`, `P90`.
+4. Si `Hour Ts` es `Abc`, crea el campo calculado `Fecha Hora Forecast`:
+```sql
+DATEPARSE("yyyy-MM-dd HH:mm:ss", LEFT([Hour Ts], 19))
+```
+   (si `Hour Ts` ya es fecha/hora, usa `Hour Ts` directamente).
+5. Arrastra `Fecha Hora Forecast` (o `Hour Ts`) a **Columns**; haz clic en la pill → **Continuous**.
+6. Arrastra `P50` a **Rows**; debe quedar `AVG(P50)` (si sale SUM, cámbialo a Average).
+7. Arrastra `Zone Id` a **Color**.
+8. En **Marks**, elige **Line**.
+9. Renombra: `Pronóstico ocupación p50`.
+
+## 9. Hoja 6 — Escenarios de tarifa
+
+1. Crea una **New Worksheet**.
+2. Fuente: **`price_scenarios`**.
+3. Arrastra `Price Multiplier` a **Columns**. Si queda como `SUM(Price Multiplier)`, haz clic en la pill → **Dimension** y luego → **Discrete**. Deben aparecer valores 0.8, 1.0, 1.2, 1.5.
+4. Arrastra `Expected Revenue` a **Rows**; debe quedar `AVG(Expected Revenue)` (si sale SUM, cámbialo a Average).
+5. Arrastra `Zone Id` a **Color**.
+6. Tipo de marca: **Bar**.
+7. Renombra: `Escenarios de tarifa (elasticidad 0.5)`.
+8. Agrega una nota de contexto en el dashboard: "Escenario ilustrativo, no es asesoría legal ni claim causal".
+
+## 10. Hoja 7 (opcional) — Mejor multiplicador por zona
+
+1. Crea una **New Worksheet**.
+2. Fuente: **`price_recommendations`**.
+3. Arrastra `Zone Id` a **Rows**.
+4. Arrastra `Price Multiplier` a **Color**; si sale SUM, cámbialo a **Average**.
+5. Tipo de marca: **Square** o **Bar**.
+6. Renombra: `Multiplicador recomendado por zona`.
+
+## 11. Armar el dashboard
+
+1. Abajo, haz clic en el icono **New Dashboard** (cuadrícula, al lado de las pestañas de hojas).
+2. Arrastra las hojas al lienzo en este orden:
+   - Arriba izquierda: `Ocupación por zona y hora`.
+   - Arriba derecha: `Ocupación horaria por zona`.
+   - Centro: `Pronóstico ocupación p50`.
+   - Abajo izquierda: `Ingresos SF por barrio`.
+   - Abajo centro: `Duración promedio por barrio`.
+   - Abajo derecha: `Escenarios de tarifa (elasticidad 0.5)`.
+3. Para que un filtro aplique a todo el dashboard:
+   - En una hoja del dashboard, haz clic en el menú de la hoja (esquina superior derecha de la tarjeta) → **Use as Filter** sobre `Zone Id`; o
+   - Arrastra `Zone Id` a **Filters** y elige **Apply to All Worksheets** → **All Using This Data Source** / **All Using Related Data Sources** según la opción disponible.
+4. Agrega un título al dashboard (doble clic en el encabezado) y una nota con fuentes y límites:
+   "Datos públicos de Seattle y San Francisco. Montos en USD. Escenarios tarifarios ilustrativos bajo Ley 20.967; no es asesoría legal ni claim causal."
+5. Haz clic en **Publish As...** (arriba a la derecha), pon un nombre como `Parking Revenue Management - Seattle & SF` y publica.
+
+## 12. Solución de problemas frecuentes
+
+| Problema | Causa y solución |
+|---|---|
+| No veo `Occupancy Rate` | Estás en la fuente `f_sf_sessions`. Cambia el selector de fuente del panel izquierdo a `f_occupancy_hourly`. |
+| No veo `AVG(Occupancy Rate)` | No existe como campo. Arrastra `Occupancy Rate` a Color/Rows; Tableau crea `AVG(...)` automáticamente. |
+| La pill quedó como `SUM(Occupancy Rate)` | Clic en la pill → Measure → Average. |
+| `Hora` aparece como `SUM(Hora)` | Clic en la pill → Dimension, luego clic de nuevo → Discrete. |
+| `Hour Ts` es `Abc` y no se puede usar como fecha | Crea `Fecha Hora` con `DATEPARSE("yyyy-MM-dd HH:mm:ss", LEFT([Hour Ts], 19))`. Si `Hour Ts` ya tiene icono de calendario, no uses DATEPARSE; úsalo directo. |
+| Al hacer clic en Connections no cambia la tabla de campos | No uses esa pestaña para cambiar de fuente; hazlo desde el selector de fuente en la hoja (paso 2). |
+| No aparece ninguna fuente en la hoja | Menú Data → New Data Source → Text file y sube/elige el CSV. |
+| No hay vista previa / botón Update Now | Haz clic en Update Now o Create Extract y espera a que cargue. |
+| No veo la tarjeta Marks | Actívala desde el panel lateral; si no, usa el menú de tipo de marca en la parte superior de la hoja. |
+| El heatmap no se ve en cuadrados | En Marks cambia el tipo desplegable de Automatic a Square; si no aparece Square, arrastra de nuevo `Occupancy Rate` a Color. |
