@@ -186,14 +186,17 @@ En Tableau Web un contenedor dentro de otro ocupa el 100% del padre; por eso el 
 4. Haz clic en cada hoja del lienzo para seleccionarla y, en el panel izquierdo, abre la pestaña **Layout** (o presiona `T` si está disponible). Ahí aparecen los campos de posición y tamaño del elemento seleccionado.
 5. Asigna coordenadas exactas:
 
-| Hoja | X | Y | Ancho (W) | Alto (H) |
+| Elemento | X | Y | Ancho (W) | Alto (H) |
 |---|---|---|---|---|
 | `Heatmap` | 0 | 0 | 590 | 340 |
-| `Ocupación promedio por hora` | 600 | 0 | 590 | 340 |
+| `Ocupación promedio por hora` | 600 | 0 | 480 | 340 |
 | `Pronóstico ocupación p50` | 0 | 350 | 590 | 260 |
-| `Escenarios de tarifa` | 600 | 350 | 590 | 260 |
+| `Escenarios de tarifa` | 600 | 350 | 480 | 260 |
 | `Ingresos SF por barrio` | 0 | 620 | 590 | 270 |
-| `Duración promedio por barrio` | 600 | 620 | 590 | 270 |
+| `Duración promedio por barrio` | 600 | 620 | 480 | 270 |
+| Leyenda `Zone Id` (una sola) | 1090 | 0 | 100 | 300 |
+
+La columna derecha se reduce a 480 px para reservar una franja de 100 px a la derecha para una única leyenda `Zone Id`. Si aparecen varias leyendas `Zone Id` duplicadas, elimina las sobrantes desde el menú de cada leyenda → **Remove from Dashboard** y deja solo una.
 
 6. Verifica que ninguna hoja quede como **Tiled**; si es necesario, abre su menú (esquina superior derecha) y elige **Floating**.
 7. Para ocultar el título de una hoja si molesta: selecciónala y desmarca **Show title** en Layout.
