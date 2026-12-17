@@ -42,6 +42,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     export_parser.add_argument(
         "--out-dir", type=Path, default=Path("exports") / "tableau"
     )
+    analytics_parser = subparsers.add_parser(
+        "analytics",
+        help="build forecast and price scenarios locally and load them to gold_parking",
+    )
+    analytics_parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    analytics_parser.add_argument(
+        "--export-dir", type=Path, default=Path("exports") / "tableau"
+    )
+    analytics_parser.add_argument("--project", default=None, help="BigQuery project id")
+    analytics_parser.add_argument("--location", default=None, help="BigQuery location")
+    analytics_parser.add_argument("--holdout-days", type=int, default=14)
+    analytics_parser.add_argument("--seed", type=int, default=42)
+    analytics_parser.add_argument("--elasticity", type=float, default=0.5)
+    analytics_parser.add_argument("--base-price", type=float, default=3.0)
     args = parser.parse_args(argv)
 
     settings = load_settings()
@@ -77,6 +91,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise SystemExit("Set BIGQUERY_PROJECT in .env or pass --project")
         paths = export_gold_tables(project=project, out_dir=args.out_dir)
         print(json.dumps([str(path) for path in paths], indent=2))
+    elif args.command == "analytics":
+        from parking_mvp.analytics import run_analytics
+
+        project = args.project or settings.bigquery_project
+        location = args.location or settings.bigquery_location
+        summary = run_analytics(
+            data_dir=args.data_dir,
+            export_dir=args.export_dir,
+            project=project,
+            location=location,
+            holdout_days=args.holdout_days,
+            seed=args.seed,
+            elasticity=args.elasticity,
+            base_price=args.base_price,
+        )
+        print(json.dumps(summary, indent=2, default=str))
     return 0
 
 

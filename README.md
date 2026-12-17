@@ -81,6 +81,9 @@ dbt build --project-dir dbt/parking --profiles-dir dbt/parking
 
 # 4. Exportar tablas gold a CSV para Tableau Public
 python -m parking_mvp.cli export-tableau --project TU_PROJECT_ID --out-dir exports/tableau
+
+# 5. Forecast probabilístico + escenarios de tarifa (local + carga a gold_parking + CSV)
+python -m parking_mvp.cli analytics --data-dir data --export-dir exports/tableau
 ```
 
 Guía paso a paso de BigQuery Sandbox sin tarjeta: [docs/bigquery-sandbox-guide.md](docs/bigquery-sandbox-guide.md).
@@ -100,11 +103,15 @@ Ejecutada sobre el proyecto `csa-obra-jp` sin billing, con datasets aislados `br
 - `dbt build`: 3 vistas + 5 tablas + 23 tests, **31 PASS / 0 ERROR**.
 - Almacenamiento BigQuery agregado: ~19,6 MB (`bronze_parking` 18,6 MB, `silver_parking` 0,16 MB, `gold_parking` 0,84 MB), muy por debajo del límite de 10 GiB del sandbox.
 - Export Tableau generado en `exports/tableau/`: `dim_calendar.csv`, `dim_zone.csv`, `f_occupancy_hourly.csv`, `f_sf_sessions.csv`.
+- Forecast (holdout 14 días, baseline por zona-hora): `occupancy_forecast` 661 filas, MAE 0.136, pinball loss 0.044, cobertura 0.732.
+- Pricing: `price_scenarios` 6.004 filas (4 multiplicadores × 1.501 zona-hora, elasticidad 0.5, precio base ilustrativo US$3.0) y `price_recommendations` 1.501 filas; ambos cargados en `gold_parking`.
+- Guía de armado del dashboard: [docs/tableau-public-quickstart.md](docs/tableau-public-quickstart.md).
 
 ## Documentación
 
 - [Guía BigQuery Sandbox](docs/bigquery-sandbox-guide.md)
 - [Guía Tableau Public](docs/tableau-guide.md)
+- [Guía rápida dashboard Tableau Public](docs/tableau-public-quickstart.md)
 - [Evaluación Gemini](docs/gemini-eval.md)
 - [Costos y gratuidad](docs/cost-and-credits.md)
 - [Diseño aprobado original](docs/superpowers/specs/2026-12-17-parking-mvp-design.md)
