@@ -176,6 +176,30 @@ DATEPARSE("yyyy-MM-dd HH:mm:ss", LEFT([Hour Ts], 19))
    "Datos públicos de Seattle y San Francisco. Montos en USD. Escenarios tarifarios ilustrativos bajo Ley 20.967; no es asesoría legal ni claim causal."
 5. Haz clic en **Publish As...** (arriba a la derecha), pon un nombre como `Parking Revenue Management - Seattle & SF` y publica.
 
+## 11b. Alternativa exacta: Floating + Layout (si los contenedores te complican)
+
+En Tableau Web un contenedor dentro de otro ocupa el 100% del padre; por eso el segundo contenedor también aparece con sombra en toda la superficie. Si prefieres control exacto sin contenedores:
+
+1. Crea un dashboard nuevo (**Dashboard → New Dashboard**) y en **Size** elige **Fixed size** con `1200 x 900`.
+2. En **Objects**, selecciona **Floating** como opción para nuevos elementos (o mantén **Shift** al arrastrar cada hoja al lienzo para que quede flotante).
+3. Arrastra las 6 hojas al lienzo. Inicialmente se superpondrán; se corrigen con coordenadas.
+4. Haz clic en cada hoja del lienzo para seleccionarla y, en el panel izquierdo, abre la pestaña **Layout** (o presiona `T` si está disponible). Ahí aparecen los campos de posición y tamaño del elemento seleccionado.
+5. Asigna coordenadas exactas:
+
+| Hoja | X | Y | Ancho (W) | Alto (H) |
+|---|---|---|---|---|
+| `Heatmap` | 0 | 0 | 590 | 340 |
+| `Ocupación promedio por hora` | 600 | 0 | 590 | 340 |
+| `Pronóstico ocupación p50` | 0 | 350 | 590 | 260 |
+| `Escenarios de tarifa` | 600 | 350 | 590 | 260 |
+| `Ingresos SF por barrio` | 0 | 620 | 590 | 270 |
+| `Duración promedio por barrio` | 600 | 620 | 590 | 270 |
+
+6. Verifica que ninguna hoja quede como **Tiled**; si es necesario, abre su menú (esquina superior derecha) y elige **Floating**.
+7. Para ocultar el título de una hoja si molesta: selecciónala y desmarca **Show title** en Layout.
+
+Así cada hoja queda en su celda sin depender de las zonas grises de inserción.
+
 ## 12. Solución de problemas frecuentes
 
 | Problema | Causa y solución |
