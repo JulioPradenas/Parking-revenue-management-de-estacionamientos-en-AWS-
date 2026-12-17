@@ -64,9 +64,9 @@ question = st.text_input("O escribe tu pregunta", value=example)
 
 col1, col2 = st.columns([1, 5])
 with col1:
-    ask_clicked = st.button("Preguntar", type="primary", use_container_width=True)
+    ask_clicked = st.button("Preguntar", type="primary", width="stretch")
 with col2:
-    clear_clicked = st.button("Limpiar", use_container_width=False)
+    clear_clicked = st.button("Limpiar", width="content")
 
 if clear_clicked:
     st.session_state.result = None
@@ -99,7 +99,7 @@ if st.session_state.result:
         f"BigQuery procesó {result['bytes_processed']} bytes"
     )
     if result["rows"]:
-        st.dataframe(pd.DataFrame(result["rows"]), use_container_width=True)
+        st.dataframe(pd.DataFrame(result["rows"]), width="stretch")
     else:
         st.warning(
             "La consulta se ejecutó pero devolvió 0 filas. Puede ser un filtro de valor "

@@ -117,9 +117,14 @@ Ejecutada sobre el proyecto `csa-obra-jp` sin billing, con datasets aislados `br
 Tableau Public no ejecuta código Python ni llamadas a APIs de LLM, por lo que la capa IA se muestra en un dashboard complementario en Streamlit:
 
 ```bash
+make parking        # levanta Streamlit en segundo plano y abre http://localhost:8501
+make parking-stop   # detiene la app
+```
+
+También se puede ejecutar en primer plano con:
+```bash
 source .venv/bin/activate
 streamlit run app.py --server.port 8501
-# abrir http://localhost:8501
 ```
 
 También por CLI:
