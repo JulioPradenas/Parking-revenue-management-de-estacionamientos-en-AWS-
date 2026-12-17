@@ -91,6 +91,16 @@ Guía paso a paso de BigQuery Sandbox sin tarjeta: [docs/bigquery-sandbox-guide.
 - **SFMTA `imvp-dq3v`:** 2017-01-01 a 2026-12-16; `data.sfgov.org` redirige a `data.sf.gov`. Inventario `8vzz-qzz9`: 38.873 parquímetros en 38 barrios.
 - Smoke test real con 2 blockfaces × 2 días en Seattle (2.640 filas) y 5 parquímetros × 1 mes en SF (12 sesiones): pipeline completo hasta Parquet agregado sin errores.
 
+### Corrida real en BigQuery Sandbox
+
+Ejecutada sobre el proyecto `csa-obra-jp` sin billing, con datasets aislados `bronze_parking`, `silver_parking` y `gold_parking` (sin tocar los datasets existentes `csa_*`):
+
+- Ingesta Seattle (30 días, 10 blockfaces, 5 áreas): 180.002 filas raw, 3.002 filas horarias.
+- Ingesta SF (6 meses, 150 parquímetros, 5 barrios): 11.389 transacciones y 11.389 sesiones.
+- `dbt build`: 3 vistas + 5 tablas + 23 tests, **31 PASS / 0 ERROR**.
+- Almacenamiento BigQuery agregado: ~19,6 MB (`bronze_parking` 18,6 MB, `silver_parking` 0,16 MB, `gold_parking` 0,84 MB), muy por debajo del límite de 10 GiB del sandbox.
+- Export Tableau generado en `exports/tableau/`: `dim_calendar.csv`, `dim_zone.csv`, `f_occupancy_hourly.csv`, `f_sf_sessions.csv`.
+
 ## Documentación
 
 - [Guía BigQuery Sandbox](docs/bigquery-sandbox-guide.md)
