@@ -30,6 +30,17 @@ No se usan MWAA, SageMaker, QuickSight ni Redshift ML obligatorio en la ruta cr�
 - Nunca guardes claves, tokens ni archivos de servicio en el repositorio.
 - Los datos son públicos; no ingresar columnas sensibles innecesarias de transacciones.
 
+## Instalación y ejecución local
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -e ".[dev]"
+source .venv/bin/activate
+cp .env.example .env
+python -m parking_mvp.cli status
+pytest -q
+```
+
 ## Próximo paso
 
-Ejecutar las tareas del [plan](docs/superpowers/plans/2026-12-17-parking-mvp.md) en orden. Este README se actualizará con comandos de instalación, ejecución local, despliegue AWS y demo cuando las tareas estén implementadas.
+Ejecutar las tareas del [plan](docs/superpowers/plans/2026-12-17-parking-mvp.md) en orden. Este README se ampliará con despliegue AWS y demo cuando las tareas estén implementadas.

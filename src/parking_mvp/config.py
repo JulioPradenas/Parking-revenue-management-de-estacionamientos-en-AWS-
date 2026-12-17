@@ -1,0 +1,54 @@
+"""Configuration loaded from environment variables with safe defaults."""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Settings:
+    aws_region: str
+    aws_profile: str | None
+    s3_bucket: str | None
+    s3_prefix: str
+    redshift_workgroup: str | None
+    redshift_database: str
+    seattle_days: int
+    seattle_blockfaces: int
+    sf_months: int
+    sf_meters: int
+    random_seed: int
+
+
+def _optional(env: Mapping[str, str], key: str) -> str | None:
+    value = env.get(key, "").strip()
+    return value or None
+
+
+def _int_in_range(
+    env: Mapping[str, str], key: str, default: int, low: int, high: int
+) -> int:
+    raw = env.get(key, "").strip()
+    value = default if raw == "" else int(raw)
+    if not low <= value <= high:
+        raise ValueError(f"{key}={value} must be between {low} and {high}")
+    return value
+
+
+def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
+    env = os.environ if environ is None else environ
+    return Settings(
+        aws_region=env.get("AWS_REGION", "us-east-1").strip() or "us-east-1",
+        aws_profile=_optional(env, "AWS_PROFILE"),
+        s3_bucket=_optional(env, "S3_BUCKET"),
+        s3_prefix=env.get("S3_PREFIX", "parking-mvp").strip() or "parking-mvp",
+        redshift_workgroup=_optional(env, "REDSHIFT_WORKGROUP"),
+        redshift_database=env.get("REDSHIFT_DATABASE", "parking").strip() or "parking",
+        seattle_days=_int_in_range(env, "SEATTLE_DAYS", 90, 30, 120),
+        seattle_blockfaces=_int_in_range(env, "SEATTLE_BLOCKFACES", 40, 10, 80),
+        sf_months=_int_in_range(env, "SF_MONTHS", 6, 2, 12),
+        sf_meters=_int_in_range(env, "SF_METERS", 150, 20, 300),
+        random_seed=_int_in_range(env, "RANDOM_SEED", 42, 0, 2**31 - 1),
+    )
