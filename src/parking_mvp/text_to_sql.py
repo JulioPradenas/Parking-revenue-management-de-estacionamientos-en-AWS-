@@ -141,9 +141,11 @@ def _strip_code_fences(text: str) -> str:
 def build_prompt(question: str, schema: str) -> str:
     return (
         "Eres un analista de datos. Genera una unica consulta SQL de solo lectura "
-        "(SELECT o WITH ... SELECT) para Redshift que responda la pregunta usando "
-        "solo las tablas y columnas del esquema. No uses comentarios, no generes "
-        "varias sentencias y no escribas DML ni DDL. Devuelve solo el SQL.\n\n"
+        "(SELECT o WITH ... SELECT) en BigQuery Standard SQL que responda la "
+        "pregunta usando solo las tablas y columnas del esquema. Respeta los "
+        "valores categóricos indicados en el esquema y la sintaxis de funciones "
+        "de BigQuery. No uses comentarios, no generes varias sentencias y no "
+        "escribas DML ni DDL. Devuelve solo el SQL.\n\n"
         f"Esquema:\n{schema}\n\n"
         f"Pregunta: {question}"
     )

@@ -13,7 +13,7 @@ from google.cloud import bigquery
 
 from parking_mvp.text_to_sql import generate_sql
 
-SCHEMA = """gold_parking.dim_zone(zone_id STRING, zone_name STRING, city STRING)
+SCHEMA = """gold_parking.dim_zone(zone_id STRING, zone_name STRING, city STRING; city usa valores 'seattle' y 'san_francisco' en minusculas)
 gold_parking.dim_calendar(date_day DATE, year INT64, month INT64, day INT64, day_of_week INT64, is_weekend BOOL)
 gold_parking.f_occupancy_hourly(blockface_id STRING, zone_id STRING, hour_ts TIMESTAMP, occupancy_rate FLOAT64, paid_spaces FLOAT64, samples INT64)
 gold_parking.f_sf_sessions(meter_id STRING, zone_id STRING, hour_ts TIMESTAMP, duration_min FLOAT64, revenue_usd FLOAT64)
