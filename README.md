@@ -108,6 +108,10 @@ Ejecutada sobre el proyecto `csa-obra-jp` sin billing, con datasets aislados `br
 - Pricing: `price_scenarios` 6.004 filas (4 multiplicadores × 1.501 zona-hora, elasticidad 0.5, precio base ilustrativo US$3.0) y `price_recommendations` 1.501 filas; ambos cargados en `gold_parking`.
 - Guía de armado del dashboard: [docs/tableau-public-quickstart.md](docs/tableau-public-quickstart.md).
 
+## Dashboard publicado
+
+- Tableau Public: https://public.tableau.com/views/ParkingRevenueManagement-SeattleSF/Dashboard1
+
 ## Documentación
 
 - [Guía BigQuery Sandbox](docs/bigquery-sandbox-guide.md)
