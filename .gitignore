@@ -17,3 +17,6 @@ infra/terraform/*.tfstate.*
 infra/terraform/crash.log
 infra/terraform/.terraform.lock.hcl
 *.egg-info/
+dbt/parking/profiles.yml
+dbt/parking/target/
+dbt/parking/logs/

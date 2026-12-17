@@ -60,12 +60,19 @@ def load_parquet_to_table(
     if not path.exists():
         raise FileNotFoundError(f"local parquet not found: {path}")
     client, bigquery = _resolve_client(client, project)
-    client.create_dataset(f"{project}.{dataset_id}", exists_ok=True)
+    dataset_ref = f"{project}.{dataset_id}"
+    if bigquery is not None:
+        dataset = bigquery.Dataset(dataset_ref)
+        dataset.location = location
+        client.create_dataset(dataset, exists_ok=True)
+    else:
+        client.create_dataset(dataset_ref, exists_ok=True)
     job_config = None
     if bigquery is not None:
         job_config = bigquery.LoadJobConfig(
             source_format=bigquery.SourceFormat.PARQUET,
             write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE,
+            autodetect=True,
         )
     with path.open("rb") as handle:
         job = client.load_table_from_file(
