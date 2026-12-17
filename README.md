@@ -112,6 +112,24 @@ Ejecutada sobre el proyecto `csa-obra-jp` sin billing, con datasets aislados `br
 
 - Tableau Public: https://public.tableau.com/views/ParkingRevenueManagement-SeattleSF/Dashboard1
 
+## Capa IA Gemini (demo interactiva local)
+
+Tableau Public no ejecuta código Python ni llamadas a APIs de LLM, por lo que la capa IA se muestra en un dashboard complementario en Streamlit:
+
+```bash
+source .venv/bin/activate
+streamlit run app.py --server.port 8501
+# abrir http://localhost:8501
+```
+
+También por CLI:
+
+```bash
+python -m parking_mvp.cli ask "¿Cuántas zonas hay en total?"
+```
+
+La app muestra la pregunta, el SQL generado por Gemini, los guardarraíles aplicados y la tabla de resultados desde BigQuery Sandbox. Requiere `GEMINI_API_KEY` y `BIGQUERY_PROJECT` en `.env`.
+
 ## Documentación
 
 - [Guía BigQuery Sandbox](docs/bigquery-sandbox-guide.md)
