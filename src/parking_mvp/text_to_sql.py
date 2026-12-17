@@ -31,7 +31,7 @@ FORBIDDEN_KEYWORDS = {
     "RESET",
     "INTO",
 }
-DEFAULT_MODEL = "gemini-2.0-flash"
+DEFAULT_MODEL = "gemini-3.8-flash"
 
 
 def _sanitize(sql: str) -> str:
