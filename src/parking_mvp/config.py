@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -39,8 +40,27 @@ def _int_in_range(
     return value
 
 
+def _read_dotenv(path: Path) -> dict[str, str]:
+    values: dict[str, str] = {}
+    if not path.exists():
+        return values
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key:
+            values[key] = value
+    return values
+
+
 def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
-    env = os.environ if environ is None else environ
+    if environ is None:
+        env: Mapping[str, str] = {**_read_dotenv(Path(".env")), **os.environ}
+    else:
+        env = environ
     return Settings(
         aws_region=env.get("AWS_REGION", "us-east-1").strip() or "us-east-1",
         aws_profile=_optional(env, "AWS_PROFILE"),

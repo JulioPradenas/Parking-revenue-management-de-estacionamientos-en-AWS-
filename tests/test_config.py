@@ -35,6 +35,19 @@ def test_bucket_is_optional():
     assert settings.redshift_workgroup is None
 
 
+def test_reads_dotenv_when_environment_not_given(tmp_path, monkeypatch):
+    (tmp_path / ".env").write_text(
+        "# comment\nBIGQUERY_PROJECT=parking-test\nSEATTLE_DAYS=30\nBIGQUERY_LOCATION=US\n",
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("BIGQUERY_PROJECT", raising=False)
+    monkeypatch.delenv("SEATTLE_DAYS", raising=False)
+    settings = load_settings()
+    assert settings.bigquery_project == "parking-test"
+    assert settings.seattle_days == 30
+
+
 def test_reads_env_values():
     settings = load_settings(
         environ={
