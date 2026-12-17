@@ -29,19 +29,54 @@ def main(argv: Sequence[str] | None = None) -> int:
     ingest_parser.add_argument(
         "--upload", action="store_true", help="upload outputs to S3 if S3_BUCKET is set"
     )
+    load_parser = subparsers.add_parser(
+        "load-bigquery", help="load local raw Parquet into BigQuery Sandbox bronze datasets"
+    )
+    load_parser.add_argument("--project", default=None, help="BigQuery project id")
+    load_parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    load_parser.add_argument("--location", default=None, help="BigQuery location (default US)")
+    export_parser = subparsers.add_parser(
+        "export-tableau", help="export gold datasets from BigQuery to CSV for Tableau Public"
+    )
+    export_parser.add_argument("--project", default=None, help="BigQuery project id")
+    export_parser.add_argument(
+        "--out-dir", type=Path, default=Path("exports") / "tableau"
+    )
     args = parser.parse_args(argv)
 
+    settings = load_settings()
     if args.command == "status":
-        print(format_status(load_settings()))
+        print(format_status(settings))
     elif args.command == "ingest":
         from parking_mvp.pipeline import run_ingest
 
         summary = run_ingest(
-            load_settings(),
+            settings,
             output_dir=args.output_dir,
             upload=args.upload,
         )
         print(json.dumps(summary, indent=2))
+    elif args.command == "load-bigquery":
+        from parking_mvp.bigquery_store import load_local_tables
+
+        project = args.project or settings.bigquery_project
+        if not project:
+            raise SystemExit("Set BIGQUERY_PROJECT in .env or pass --project")
+        location = args.location or settings.bigquery_location
+        summary = load_local_tables(
+            data_dir=args.data_dir,
+            project=project,
+            location=location,
+        )
+        print(json.dumps(summary, indent=2))
+    elif args.command == "export-tableau":
+        from parking_mvp.bigquery_store import export_gold_tables
+
+        project = args.project or settings.bigquery_project
+        if not project:
+            raise SystemExit("Set BIGQUERY_PROJECT in .env or pass --project")
+        paths = export_gold_tables(project=project, out_dir=args.out_dir)
+        print(json.dumps([str(path) for path in paths], indent=2))
     return 0
 
 

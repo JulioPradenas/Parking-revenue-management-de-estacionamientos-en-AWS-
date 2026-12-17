@@ -13,6 +13,8 @@ def test_defaults():
     assert settings.aws_region == "us-east-1"
     assert settings.s3_prefix == "parking-mvp"
     assert settings.redshift_database == "parking"
+    assert settings.bigquery_project is None
+    assert settings.bigquery_location == "US"
 
 
 def test_rejects_out_of_range():

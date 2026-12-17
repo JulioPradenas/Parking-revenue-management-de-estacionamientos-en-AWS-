@@ -1,13 +1,14 @@
 parking:
-  target: redshift
+  target: bigquery
   outputs:
-    redshift:
-      type: redshift
-      host: "{{ env_var('REDSHIFT_HOST') }}"
-      user: "{{ env_var('REDSHIFT_USER') }}"
-      password: "{{ env_var('REDSHIFT_PASSWORD') }}"
-      port: "{{ env_var('REDSHIFT_PORT', '5439') | int }}"
-      dbname: "{{ env_var('REDSHIFT_DATABASE', 'parking') }}"
-      schema: gold_parking
+    bigquery:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('BIGQUERY_PROJECT') }}"
+      dataset: silver_parking
+      location: "{{ env_var('BIGQUERY_LOCATION', 'US') }}"
       threads: 4
-      sslmode: require
+      priority: interactive
+      job_execution_timeout_seconds: 300
+      job_retries: 1
+      maximum_bytes_billed: 1000000000

@@ -1,8 +1,14 @@
 # Guía Tableau Public
 
-## 1. Exportar extractos
+## 1. Exportar extractos desde BigQuery Sandbox
 
-Los marts gold se exportan a CSV UTF-8 con `export_tableau`. Ejemplo:
+```bash
+python -m parking_mvp.cli export-tableau --project TU_PROJECT_ID --out-dir exports/tableau
+```
+
+Esto ejecuta un `SELECT *` sobre cada tabla gold (`dim_calendar`, `dim_zone`, `f_occupancy_hourly`, `f_sf_sessions`) y escribe CSV UTF-8 en `exports/tableau/`.
+
+También puedes exportar localmente desde Parquet si aún no cargaste BigQuery:
 
 ```python
 from pathlib import Path
@@ -11,18 +17,17 @@ from parking_mvp.export_tableau import export_tables
 
 tables = {
     "dim_zone": pd.read_parquet("data/gold/dim_zone.parquet"),
-    "dim_calendar": pd.read_parquet("data/gold/dim_calendar.parquet"),
     "f_occupancy_hourly": pd.read_parquet("data/gold/f_occupancy_hourly.parquet"),
     "f_sf_sessions": pd.read_parquet("data/gold/f_sf_sessions.parquet"),
-    "occupancy_forecast": pd.read_parquet("data/gold/occupancy_forecast.parquet"),
-    "price_scenarios": pd.read_parquet("data/gold/price_scenarios.parquet"),
 }
 export_tables(tables, Path("exports/tableau"))
 ```
 
-En Redshift, ejecutar consultas `SELECT` sobre `gold_parking` y exportar el resultado con el mismo helper. No commitear archivos de `exports/` (están en `.gitignore`).
+No commitear archivos de `exports/` (están en `.gitignore`).
 
 ## 2. Conectar Tableau Public
+
+Tableau Public gratuito no incluye conector nativo a BigQuery (solo archivos, Google Drive, OData y conectores web). Por eso usamos extractos CSV. Si tienes Tableau Desktop Free Edition (2026.2+), puedes conectarte directo a BigQuery y luego abrir el `.twbx` en Tableau Public Public Edition para publicarlo.
 
 1. Abrir Tableau Public Desktop.
 2. Conectar a archivo de texto → elegir `exports/tableau/f_occupancy_hourly.csv`.

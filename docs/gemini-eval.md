@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Permitir preguntas en lenguaje natural sobre las tablas gold (`gold_parking`) usando Gemini como generador de SQL de solo lectura. Es una capacidad opcional: sin `GEMINI_API_KEY` el pipeline y los tests funcionan igual.
+Permitir preguntas en lenguaje natural sobre las tablas gold (`gold_parking`) usando Gemini como generador de SQL de solo lectura (BigQuery Standard SQL, con tablas referenciadas como `proyecto.gold_parking.tabla`). Es una capacidad opcional: sin `GEMINI_API_KEY` el pipeline y los tests funcionan igual.
 
 ## Guardarraíles (`src/parking_mvp/text_to_sql.py`)
 

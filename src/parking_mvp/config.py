@@ -20,6 +20,8 @@ class Settings:
     sf_months: int
     sf_meters: int
     random_seed: int
+    bigquery_project: str | None
+    bigquery_location: str
 
 
 def _optional(env: Mapping[str, str], key: str) -> str | None:
@@ -51,4 +53,6 @@ def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
         sf_months=_int_in_range(env, "SF_MONTHS", 6, 2, 12),
         sf_meters=_int_in_range(env, "SF_METERS", 150, 20, 300),
         random_seed=_int_in_range(env, "RANDOM_SEED", 42, 0, 2**31 - 1),
+        bigquery_project=_optional(env, "BIGQUERY_PROJECT"),
+        bigquery_location=env.get("BIGQUERY_LOCATION", "US").strip() or "US",
     )

@@ -1,40 +1,26 @@
-# Costos, créditos y teardown
+# Costos y gratuidad
 
-## Supuestos
+## Ruta principal: costo cero garantizado con BigQuery Sandbox
 
-- Cuenta AWS nueva/elegible en Free plan: hasta US$200 de créditos por 6 meses.
-- Crédito Redshift Serverless: hasta US$300 por 90 días cuando aplique.
-- No se garantiza costo cero: el objetivo es mantener el gasto dentro de créditos y evitar recursos encendidos 24/7.
+La ruta principal del MVP usa **BigQuery Sandbox** y **Tableau Public**, sin cuenta de facturación de Google Cloud ni tarjeta de crédito. Si el proyecto no tiene billing asociado, Google no puede realizar cargos.
 
-## Servicios usados
-
-| Servicio | Uso | Control de costo |
+| Recurso | Límite Sandbox | Uso esperado del MVP |
 |---|---|---|
-| S3 | Parquet raw y detalle < 1–2 GB | Lifecycle opcional; borrar con teardown |
-| Redshift Serverless | Namespace/workgroup solo en sesiones de trabajo | `create_redshift=false` por defecto; borrar workgroup/namespace al terminar |
-| AWS Budgets | Alerta mensual (por defecto US$20, umbral 80%) | Ajustar `monthly_budget_usd` y `alert_emails` |
-| IAM | Rol de lectura S3 para COPY | Permisos acotados al bucket/prefijo |
+| Almacenamiento | 10 GiB de por vida del sandbox | Decenas de MB con sample recomendado |
+| Consultas procesadas | 1 TiB al mes | Muy por debajo (datos de ~200 mil filas raw) |
+| Expiración | 60 días para tablas/vistas/particiones | Se reconstruye con `load-bigquery` + `dbt build` |
+| DML / streaming / scheduled queries | No soportado | No se usan |
+| Costo | US$0 | US$0 |
 
-No se usan MWAA, SageMaker, Redshift ML, QuickSight ni Glue jobs grandes en la ruta crítica.
+Controles:
+- No hacer clic en "Upgrade" ni vincular cuenta de facturación en el proyecto.
+- Mantener `SEATTLE_DAYS=30` y `SEATTLE_BLOCKFACES=10` para no acercarse al límite de 10 GiB ni demorar horas en Socrata.
+- `profiles.yml.example` define `maximum_bytes_billed: 1000000000` (1 GB por consulta) como guardarraíl adicional en dbt.
+- Tableau Public es gratuito; los CSV se exportan localmente a `exports/tableau`.
 
-## Flujo de sesión de trabajo
+## Ruta AWS/Redshift (opcional, no usada por defecto)
 
-1. Aplicar Terraform con `create_redshift=true` solo cuando se vaya a ejecutar COPY/dbt.
-2. Ejecutar ingesta, COPY y `dbt build`.
-3. Exportar marts y detener/borrar el workgroup al terminar.
-4. Opcional: destructor completo con confirmación.
-
-```bash
-export AWS_REGION=us-east-1
-export S3_BUCKET="parking-mvp-<account-id>"
-export REDSHIFT_WORKGROUP="parking-mvp-wg"
-export REDSHIFT_NAMESPACE="parking-mvp-ns"
-./scripts/teardown.sh
-```
-
-## Reglas
-
-- Nunca guardar claves, tokens ni credenciales en el repositorio.
-- No dejar el workgroup encendido sin necesidad.
-- Revisar Cost Explorer y Budgets semanalmente.
-- Si la cuenta ya existía, no asumir créditos de Free plan.
+El repositorio conserva `infra/terraform/`, `src/parking_mvp/warehouse.py` y `scripts/teardown.sh` como alternativa opt-in. En una cuenta AWS existente sin créditos Free plan sí hay costos reales: S3 cuesta centavos al mes y Redshift Serverless puede costar ~US$2,88 por hora con `base_capacity=8`. Si algún día se usa esa ruta:
+- Mantener `create_redshift=false` salvo sesiones puntuales.
+- Configurar AWS Budgets y teardown con `./scripts/teardown.sh`.
+- Nunca guardar credenciales en el repositorio.

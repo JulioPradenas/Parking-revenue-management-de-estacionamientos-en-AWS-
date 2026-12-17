@@ -18,6 +18,8 @@ dependencies = [
 ml = ["lightgbm>=4.3", "scikit-learn>=1.4"]
 pricing = ["ortools>=9.9"]
 gemini = ["google-genai>=1.0"]
+bigquery = ["google-cloud-bigquery>=3.20", "db-dtypes>=1.2"]
+dbt = ["dbt-bigquery>=1.8"]
 dev = ["pytest>=8.0", "ruff>=0.5", "pyyaml>=6.0"]
 
 [tool.setuptools.packages.find]

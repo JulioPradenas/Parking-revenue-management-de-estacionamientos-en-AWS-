@@ -4,7 +4,7 @@ WITH base AS (
     SELECT
         blockface_id,
         zone_name,
-        DATE_TRUNC('hour', occupancy_ts) AS hour_ts,
+        TIMESTAMP_TRUNC(occupancy_ts, HOUR) AS hour_ts,
         occupancy_rate,
         paid_occupancy
     FROM {{ ref('stg_seattle_occupancy') }}

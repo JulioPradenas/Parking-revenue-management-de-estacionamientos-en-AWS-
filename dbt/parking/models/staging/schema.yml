@@ -5,11 +5,13 @@ sources:
     schema: bronze_parking
     tables:
       - name: seattle_occupancy_raw
-        description: Raw Seattle paid parking occupancy rows loaded from S3.
+        description: Raw Seattle paid parking occupancy rows loaded from local Parquet.
+      - name: seattle_blockfaces_raw
+        description: Selected Seattle blockface metadata and tariff area mapping.
       - name: sf_transactions_raw
-        description: Raw SFMTA meter transactions loaded from S3.
+        description: Raw SFMTA meter transactions loaded from local Parquet.
       - name: sf_meters_raw
-        description: SFMTA meter inventory used to map post_id to neighborhood.
+        description: Selected SFMTA meters with neighborhood zone mapping.
       - name: quarantine_rows
         description: Invalid rows rejected during quality checks.
 
@@ -34,4 +36,12 @@ models:
       - name: duration_min
         tests: [not_null]
       - name: revenue_usd
+        tests: [not_null]
+
+  - name: stg_sf_meters
+    description: Selected SFMTA meter inventory with zone mapping.
+    columns:
+      - name: meter_id
+        tests: [not_null]
+      - name: zone_id
         tests: [not_null]

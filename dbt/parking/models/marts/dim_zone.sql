@@ -11,11 +11,11 @@ WITH source_zones AS (
     UNION ALL
 
     SELECT DISTINCT
-        CAST(analysis_neighborhood AS VARCHAR(128)) AS zone_id,
-        CAST(analysis_neighborhood AS VARCHAR(128)) AS zone_name,
+        zone_id,
+        zone_id AS zone_name,
         'san_francisco' AS city
-    FROM {{ source('bronze_parking', 'sf_meters_raw') }}
-    WHERE analysis_neighborhood IS NOT NULL
+    FROM {{ ref('stg_sf_meters') }}
+    WHERE zone_id IS NOT NULL
 )
 
 SELECT

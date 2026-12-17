@@ -8,6 +8,7 @@ DBT = ROOT / "dbt" / "parking"
 REQUIRED_MODELS = [
     "models/staging/stg_seattle_occupancy.sql",
     "models/staging/stg_sf_transactions.sql",
+    "models/staging/stg_sf_meters.sql",
     "models/intermediate/int_occupancy_hourly.sql",
     "models/marts/f_occupancy_hourly.sql",
     "models/marts/f_sf_sessions.sql",
@@ -56,5 +57,20 @@ def test_quality_tests_declared():
                 for test in column.get("tests", []):
                     declared.append((model["name"], column["name"], test))
     assert ("stg_seattle_occupancy", "occupancy_ts", "not_null") in declared
+    assert ("stg_sf_meters", "zone_id", "not_null") in declared
     assert ("f_sf_sessions", "revenue_usd", "not_null") in declared
     assert ("dim_calendar", "date_day", "unique") in declared
+
+
+def test_models_use_bigquery_dialect():
+    profiles = (DBT / "profiles.yml.example").read_text()
+    assert "type: bigquery" in profiles
+    assert "method: oauth" in profiles
+    seattle = (DBT / "models/staging/stg_seattle_occupancy.sql").read_text()
+    assert "SAFE_DIVIDE" in seattle
+    sf = (DBT / "models/staging/stg_sf_transactions.sql").read_text()
+    assert "TIMESTAMP_DIFF" in sf
+    calendar = (DBT / "models/marts/dim_calendar.sql").read_text()
+    assert "GENERATE_DATE_ARRAY" in calendar
+    intermediate = (DBT / "models/intermediate/int_occupancy_hourly.sql").read_text()
+    assert "TIMESTAMP_TRUNC" in intermediate
