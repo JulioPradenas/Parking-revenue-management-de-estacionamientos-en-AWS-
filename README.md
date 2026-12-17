@@ -59,6 +59,22 @@ ruff check src tests
 
 Extras opcionales: `pip install -e ".[ml]"` (LightGBM), `".[pricing]"` (OR-Tools), `".[gemini]"` (google-genai).
 
+## Ingesta local desde Socrata
+
+```bash
+python -m parking_mvp.cli ingest --output-dir data
+# con S3_BUCKET configurado en .env: sube además raw y agregados a S3
+python -m parking_mvp.cli ingest --output-dir data --upload
+```
+
+Salidas locales (ignoradas por git): `data/raw/seattle/{occupancy,blockfaces}.parquet`, `data/raw/sf/{transactions,meters}.parquet`, `data/aggregated/{seattle_occupancy_hourly,sf_sessions}.parquet`.
+
+### Hallazgos de la validación real (smoke test)
+
+- **Seattle `7c2e-uany`:** datos 2025-01-02 a 2025-12-31 (dataset "2025 Paid Parking Occupancy"), observaciones por minuto (~660 filas por blockface-día). Con los defaults 90 días × 40 blockfaces se estiman ~2,4 M filas, por sobre el objetivo de 1–2 M y con descargas lentas. Para el MVP usar `SEATTLE_DAYS=30` y `SEATTLE_BLOCKFACES=10` (~200 mil filas) hasta validar tiempos/costos.
+- **SFMTA `imvp-dq3v`:** 2017-01-01 a 2026-12-16; `data.sfgov.org` redirige a `data.sf.gov` (requests sigue la redirección). Inventario `8vzz-qzz9`: 38.873 parquímetros en 38 barrios.
+- Smoke test real con 2 blockfaces × 2 días en Seattle (2.640 filas) y 5 parquímetros × 1 mes en SF (12 sesiones): pipeline completo hasta Parquet agregado sin errores.
+
 ## Configuración AWS (opt-in)
 
 1. Copiar `dbt/parking/profiles.yml.example` a `dbt/parking/profiles.yml` con credenciales fuera del repo.
