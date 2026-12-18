@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 import streamlit as st
-from streamlit import components
+from streamlit.components.v1 import iframe
 
 from parking_mvp.ai_service import GOLD_SCHEMA, SUGGESTED_QUESTIONS, answer_question
 from parking_mvp.config import load_dotenv_into_environ, load_settings
@@ -54,7 +54,7 @@ with dashboard_tab:
         "Ocupación, pronóstico, escenarios de tarifa, ingresos y duración de "
         "sesiones por zona."
     )
-    components.iframe(TABLEAU_EMBED_URL, height=900, scrolling=True)
+    iframe(TABLEAU_EMBED_URL, height=900, scrolling=True)
     st.link_button("Abrir en Tableau Public", TABLEAU_PUBLIC_URL)
 
 with ai_tab:
