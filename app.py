@@ -75,8 +75,18 @@ with ai_tab:
             st.session_state.error = None
 
         st.markdown("**Pregunta en lenguaje natural**")
-        example = st.selectbox("Preguntas de ejemplo", SUGGESTED_QUESTIONS)
-        question = st.text_input("O escribe tu pregunta", value=example)
+        example = st.selectbox(
+            "Preguntas prediseñadas",
+            SUGGESTED_QUESTIONS,
+            index=None,
+            placeholder="Elige una pregunta de ejemplo...",
+        )
+        typed = st.text_input(
+            "¿O prefieres escribir tu propia pregunta?",
+            value="",
+            placeholder="Escribe aquí tu pregunta (deja vacío para usar la de ejemplo)",
+        )
+        question = (typed or example or "").strip()
 
         col1, col2 = st.columns([1, 5])
         with col1:
@@ -88,18 +98,24 @@ with ai_tab:
             st.session_state.result = None
             st.session_state.error = None
 
-        if ask_clicked and question.strip():
-            with st.spinner(
-                "Generando SQL con Gemini y ejecutando en BigQuery Sandbox..."
-            ):
-                try:
-                    st.session_state.result = answer_question(
-                        question, project=settings.bigquery_project
-                    )
-                    st.session_state.error = None
-                except Exception as exc:
-                    st.session_state.result = None
-                    st.session_state.error = f"{type(exc).__name__}: {exc}"
+        if ask_clicked:
+            if not question:
+                st.session_state.result = None
+                st.session_state.error = (
+                    "Selecciona una pregunta de ejemplo o escribe tu propia pregunta."
+                )
+            else:
+                with st.spinner(
+                    "Generando SQL con Gemini y ejecutando en BigQuery Sandbox..."
+                ):
+                    try:
+                        st.session_state.result = answer_question(
+                            question, project=settings.bigquery_project
+                        )
+                        st.session_state.error = None
+                    except Exception as exc:
+                        st.session_state.result = None
+                        st.session_state.error = f"{type(exc).__name__}: {exc}"
 
         if st.session_state.error:
             st.error(st.session_state.error)
