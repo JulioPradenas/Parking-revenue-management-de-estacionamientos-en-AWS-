@@ -63,20 +63,25 @@ def answer_question(
     if not project:
         raise ValueError("BigQuery project is required (BIGQUERY_PROJECT)")
     sql = generate_sql(question, schema, client=None)
-    if client is None:
+    try:
         from google.cloud import bigquery
-
+    except ImportError:
+        bigquery = None
+    if client is None:
+        if bigquery is None:
+            raise RuntimeError(
+                'google-cloud-bigquery is not installed; run: pip install -e ".[bigquery]"'
+            )
         client = bigquery.Client(project=project)
+    if bigquery is not None:
         job_config: Any = bigquery.QueryJobConfig(
             maximum_bytes_billed=max_bytes_billed
         )
         result = client.query(sql, job_config=job_config).result()
-        rows = [dict(row) for row in result]
-        bytes_processed = int(getattr(result, "total_bytes_processed", 0) or 0)
     else:
         result = client.query(sql).result()
-        rows = [dict(row) for row in result]
-        bytes_processed = 0
+    rows = [dict(row) for row in result]
+    bytes_processed = int(getattr(result, "total_bytes_processed", 0) or 0)
     return {
         "question": question,
         "sql": sql,

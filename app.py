@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import hmac
+import os
+from typing import Any
+
 import pandas as pd
 import streamlit as st
 from streamlit.components.v1 import iframe
@@ -15,6 +19,37 @@ TABLEAU_PUBLIC_URL = (
 )
 TABLEAU_EMBED_URL = f"{TABLEAU_PUBLIC_URL}?:showVizHome=no&:embed=true"
 
+
+def _load_secrets() -> dict[str, Any]:
+    try:
+        return dict(st.secrets)
+    except Exception:
+        return {}
+
+
+def _apply_secrets_to_env(secrets: dict[str, Any]) -> None:
+    for key in ("GEMINI_API_KEY", "BIGQUERY_PROJECT", "BIGQUERY_LOCATION"):
+        value = secrets.get(key)
+        if value is not None and not os.environ.get(key):
+            os.environ[key] = str(value)
+
+
+def _build_bigquery_client(project: str | None, secrets: dict[str, Any]) -> Any:
+    service_account_info = secrets.get("gcp_service_account")
+    if not project or not service_account_info:
+        return None
+    from google.cloud import bigquery
+    from google.oauth2 import service_account
+
+    credentials = service_account.Credentials.from_service_account_info(
+        dict(service_account_info),
+        scopes=["https://www.googleapis.com/auth/cloud-platform"],
+    )
+    return bigquery.Client(project=project, credentials=credentials)
+
+
+secrets = _load_secrets()
+_apply_secrets_to_env(secrets)
 load_dotenv_into_environ()
 settings = load_settings()
 
@@ -28,6 +63,18 @@ st.caption(
     "Dashboard de negocio en Tableau Public + capa IA opcional de Gemini "
     "text-to-SQL sobre gold_parking."
 )
+
+app_password = str(secrets.get("APP_PASSWORD", "")).strip()
+if app_password and not st.session_state.get("authenticated"):
+    st.subheader("Acceso restringido")
+    entered = st.text_input("Clave de acceso", type="password")
+    if st.button("Entrar"):
+        if hmac.compare_digest(entered, app_password):
+            st.session_state.authenticated = True
+            st.rerun()
+        else:
+            st.error("Clave incorrecta")
+    st.stop()
 
 with st.sidebar:
     st.subheader("Configuración")
@@ -109,9 +156,19 @@ with ai_tab:
                     "Generando SQL con Gemini y ejecutando en BigQuery Sandbox..."
                 ):
                     try:
-                        st.session_state.result = answer_question(
-                            question, project=settings.bigquery_project
+                        bq_client = _build_bigquery_client(
+                            settings.bigquery_project, secrets
                         )
+                        if bq_client is None:
+                            st.session_state.result = answer_question(
+                                question, project=settings.bigquery_project
+                            )
+                        else:
+                            st.session_state.result = answer_question(
+                                question,
+                                project=settings.bigquery_project,
+                                client=bq_client,
+                            )
                         st.session_state.error = None
                     except Exception as exc:
                         st.session_state.result = None

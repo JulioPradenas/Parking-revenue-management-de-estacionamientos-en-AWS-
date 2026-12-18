@@ -21,8 +21,9 @@ class FakeBQClient:
     def __init__(self):
         self.sql = None
 
-    def query(self, sql):
+    def query(self, sql, **kwargs):
         self.sql = sql
+        self.job_config = kwargs.get("job_config")
         return FakeQuery()
 
 
