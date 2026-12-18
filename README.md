@@ -133,7 +133,7 @@ También por CLI:
 python -m parking_mvp.cli ask "¿Cuántas zonas hay en total?"
 ```
 
-La app muestra la pregunta, el SQL generado por Gemini, los guardarraíles aplicados y la tabla de resultados desde BigQuery Sandbox. Requiere `GEMINI_API_KEY` y `BIGQUERY_PROJECT` en `.env`.
+La app tiene dos pestañas: **Dashboard Tableau** (embebe el dashboard público de Tableau Public) y **Capa IA Gemini** (pregunta, SQL generado, guardarraíles y tabla de resultados desde BigQuery Sandbox). Requiere `GEMINI_API_KEY` y `BIGQUERY_PROJECT` en `.env`.
 
 ## Documentación
 
